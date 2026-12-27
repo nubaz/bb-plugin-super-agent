@@ -169,7 +169,7 @@ function defineSettings(bb: BbPluginApi) {
       type: "boolean",
       label: "Send keys in every composer",
       description:
-        "Enter adds a newline and Cmd/Ctrl+Enter or Cmd/Ctrl+S sends in every bb composer. Off: bb's own send keys stay as they are.",
+        "Enter adds a newline and Cmd/Ctrl+Enter or Cmd/Ctrl+S sends in every bb composer. Off: bb's own send keys stay as they are, and in the Super Agent composer Enter sends and Cmd/Ctrl/Shift+Enter adds a newline.",
       default: true,
     },
     linearTracking: {

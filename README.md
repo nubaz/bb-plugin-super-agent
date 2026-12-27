@@ -277,7 +277,7 @@ in a worker can change your own checkout.
 | `orchestratorContextResetPercent` | `50`                     | Context percent (20–85) at which idle router hygiene triggers.                               |
 | `newProjectRoot`                  | `~/super-agent-projects` | Absolute folder for new projects.                                                            |
 | `newProjectHostId`                | empty                    | bb host for new projects. Empty: uses bb's primary host or probes hosts.                     |
-| `appWideSendKeys`                 | `true`                   | Enter adds a newline in every bb composer. Off: bb's own send keys stay.                     |
+| `appWideSendKeys`                 | `true`                   | Enter adds a newline in every bb composer. Off: Enter sends, as in bb, here too.             |
 | `linearTracking`                  | `false`                  | Linear-first dispatch, multi-issue keys, and thread binding. See Linear tracking.            |
 
 ```sh

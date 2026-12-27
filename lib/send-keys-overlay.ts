@@ -5,12 +5,17 @@ import { installSendKeys } from "@/lib/composer-keys.ts";
 
 const SEND_KEYS_OVERLAY_ID = "send-keys";
 
+/** Whether the plugin's send keys apply; off until the settings are read. */
+function useAppWideSendKeys(): boolean {
+  const { values, isLoading } = useSettings();
+  return !isLoading && values?.["appWideSendKeys"] !== false;
+}
+
 /** Holds the app-wide send keys for as long as the `appWideSendKeys` setting is on. Renders nothing. */
 function SendKeysOverlay(): null {
-  const { values, isLoading } = useSettings();
-  const isOn = !isLoading && values?.["appWideSendKeys"] !== false;
+  const isOn = useAppWideSendKeys();
   useEffect(() => (isOn ? installSendKeys(document) : undefined), [isOn]);
   return null;
 }
 
-export { SEND_KEYS_OVERLAY_ID, SendKeysOverlay };
+export { SEND_KEYS_OVERLAY_ID, SendKeysOverlay, useAppWideSendKeys };
