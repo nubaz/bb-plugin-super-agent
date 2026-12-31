@@ -26,6 +26,8 @@ interface WorkerStart {
   ceiling: PermissionMode;
   /** Validated worker execution profile carrying an explicit `providerId`. */
   profile: WorkerProfile;
+  /** The request is a brief; see the `briefRequests` setting. */
+  briefed: boolean;
 }
 
 /**
@@ -44,7 +46,7 @@ interface WorkerStart {
 async function startWorker(
   bb: BbPluginApi,
   ticket: Ticket,
-  { ceiling, profile, environment }: WorkerStart,
+  { ceiling, profile, environment, briefed }: WorkerStart,
 ) {
   try {
     return await startWithin({
@@ -58,7 +60,7 @@ async function startWorker(
           projectId: ticket.projectId,
           environment,
           title: workerThreadTitle(ticket),
-          prompt: workerPrompt(ticket),
+          prompt: workerPrompt(ticket, briefed ? ticket.orchestratorThreadId : null),
           permissionMode,
           ...profile,
           pluginMetadata: { role: ROLE_WORKER, ticketId: ticket.id },

@@ -47,6 +47,18 @@ interface ToolSettings {
   newProjectSettings: () => NewProjectSettings;
   /** Whether Linear-first dispatch and worker tracking are active. */
   linearTracking: () => boolean;
+  /** The chat answers questions to itself; see the `answerDirectly` setting. */
+  answerDirectly: () => boolean;
+  /** Requests go to the thread that already holds their topic; see the `reuseThreads` setting. */
+  reuseThreads: () => boolean;
+  /** The router may archive its own finished chat; see the `selfArchive` setting. */
+  selfArchive: () => boolean;
+  /** Requests are ordered briefs with a link to the user's words; see the `briefRequests` setting. */
+  briefRequests: () => boolean;
+  /** File with the user's prompting advice per model; empty without one. */
+  briefGuide: () => string;
+  /** Run with a thread id before a request goes to that thread; see the `threadReadyCommand` setting. */
+  threadReadyCommand: () => string;
 }
 
 /** What every tool needs, bundled so each registration stays a small function. */
@@ -57,7 +69,12 @@ interface ToolContext extends ToolSettings {
   supervisor: Supervisor;
 }
 
-function registerProjectsTool({ bb, store, orchestrator }: ToolContext): PluginAgentToolSelection {
+function registerProjectsTool({
+  bb,
+  store,
+  orchestrator,
+  newProjectSettings,
+}: ToolContext): PluginAgentToolSelection {
   return registerOrchestratorTool(bb, orchestrator, {
     name: TOOL_PROJECTS,
     description:
@@ -68,7 +85,7 @@ function registerProjectsTool({ bb, store, orchestrator }: ToolContext): PluginA
       limit: z.number().int().min(1).max(MAX_PROJECTS_LISTED).optional(),
     }),
     async run({ query, limit }) {
-      const { projects, total } = await listProjects(bb.sdk, {
+      const { projects, total } = await listProjects(bb.sdk, newProjectSettings().chatProjectId, {
         query,
         limit: limit ?? DEFAULT_PROJECTS_LISTED,
       });
@@ -184,7 +201,18 @@ interface RoleSelections {
  * orchestrator tools or the secret notice key.
  */
 function registerToolSelection(
-  { bb, store, orchestrator, linearTracking }: ToolContext,
+  {
+    bb,
+    store,
+    orchestrator,
+    linearTracking,
+    answerDirectly,
+    reuseThreads,
+    selfArchive,
+    briefRequests,
+    briefGuide,
+    threadReadyCommand,
+  }: ToolContext,
   selections: RoleSelections,
 ): void {
   bb.agents.configure((context) => {
@@ -197,6 +225,12 @@ function registerToolSelection(
           openTickets: store.openTickets(),
           noticeKey: store.noticeKey,
           linearTracking: linearTracking(),
+          answerDirectly: answerDirectly(),
+          reuseThreads: reuseThreads(),
+          selfArchive: selfArchive(),
+          briefRequests: briefRequests(),
+          briefGuide: briefGuide(),
+          threadReadyCommand: threadReadyCommand(),
           sessionTickets: store.ticketsForSession(context.thread.id),
         }),
       };

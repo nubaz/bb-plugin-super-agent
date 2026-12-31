@@ -49,6 +49,7 @@ interface SupervisorSettings {
   maxWorkers: () => number;
   workerPermissionCeiling: () => PermissionMode;
   workerProfile: () => WorkerProfile;
+  briefRequests: () => boolean;
   linearTracking: () => boolean;
   linearBridge: LinearBridge;
   workerClones: WorkerClones;
@@ -260,6 +261,7 @@ class Supervisor {
       waiting: this.waiting,
       workerPermissionCeiling: () => this.settings.workerPermissionCeiling(),
       workerProfile: () => this.settings.workerProfile(),
+      briefRequests: () => this.settings.briefRequests(),
       drainQueue: () => this.drainQueue(),
       onThreadDeleted: (threadId) => this.onThreadDeleted(threadId),
       onWorkerArchived: (threadId) => this.onWorkerArchived(threadId),

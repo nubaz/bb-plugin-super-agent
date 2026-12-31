@@ -142,7 +142,8 @@ shared inbox state feed:
     screen, and Super Agent chats), Enter adds a newline, and Cmd+Enter,
     Ctrl+Enter, Cmd+S or Ctrl+S sends. In a thread chat, add Alt to get
     bb's own Cmd+Enter action (queue or steer while a turn runs). While the
-    plugin is enabled, this applies app-wide.
+    plugin is enabled, this applies app-wide, unless you turn
+    `appWideSendKeys` off.
   - **Bare draft composer (`new`):** distraction-free voice-enabled prompt
     box with zero model, provider, reasoning, or project selectors. Attach
     up to 10 files and images by picking, pasting, or dropping them. Leaving without
@@ -260,23 +261,34 @@ in a worker can change your own checkout.
 
 ## Settings
 
-| Setting                           | Default                  | Purpose                                                                                      |
-| --------------------------------- | ------------------------ | -------------------------------------------------------------------------------------------- |
-| `maxConcurrentWorkers`            | `8`                      | Workers that run at the same time (1–32). Extra tickets wait in a queue.                     |
-| `workerPermissionMode`            | `auto`                   | Most access of a new worker: `accept-edits`, `auto`, or `full`.                              |
-| `workerProvider`                  | `claude-code`            | Explicit bb provider of a new worker (required; never inherits bb's project default).        |
-| `workerModel`                     | `claude-opus-5-5`        | Model of a new worker. Empty: the provider's default model.                                  |
-| `workerReasoningEffort`           | `medium`                 | Reasoning effort of a new worker. Empty: the provider's default.                             |
-| `orchestratorPermissionMode`      | `accept-edits`           | Most access of a new Super Agent chat. Same three values.                                    |
-| `orchestratorProvider`            | `claude-code`            | Explicit bb provider for a new Super Agent chat. Empty legacy installs fall back to workers. |
-| `orchestratorModel`               | empty                    | Optional model for a new Super Agent chat. Pick a fast model for routing.                    |
-| `orchestratorReasoningEffort`     | empty                    | Optional reasoning effort for a new Super Agent chat. Empty: the provider's default.         |
-| `orchestratorNoticeMode`          | `batched`                | Worker notices to chat: `batched`, `inbox-only`, or `immediate`.                             |
-| `orchestratorContextPolicy`       | `compact`                | Idle router hygiene when context passes threshold: `compact`, `clear`, `off`.                |
-| `orchestratorContextResetPercent` | `50`                     | Context percent (20–85) at which idle router hygiene triggers.                               |
-| `newProjectRoot`                  | `~/super-agent-projects` | Absolute folder for new projects.                                                            |
-| `newProjectHostId`                | empty                    | bb host for new projects. Empty: uses bb's primary host or probes hosts.                     |
-| `linearTracking`                  | `false`                  | Linear-first dispatch, multi-issue keys, and thread binding. See Linear tracking.            |
+| Setting                           | Default                  | Purpose                                                                                                                                                                                        |
+| --------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `maxConcurrentWorkers`            | `8`                      | Workers that run at the same time (1–32). Extra tickets wait in a queue.                                                                                                                       |
+| `workerPermissionMode`            | `auto`                   | Most access of a new worker: `accept-edits`, `auto`, or `full`.                                                                                                                                |
+| `workerProvider`                  | `claude-code`            | Explicit bb provider of a new worker (required; never inherits bb's project default).                                                                                                          |
+| `workerModel`                     | `claude-opus-5-5`        | Model of a new worker. Empty: the provider's default model.                                                                                                                                    |
+| `workerReasoningEffort`           | `medium`                 | Reasoning effort of a new worker. Empty: the provider's default.                                                                                                                               |
+| `orchestratorPermissionMode`      | `accept-edits`           | Most access of a new Super Agent chat. Same three values.                                                                                                                                      |
+| `orchestratorProvider`            | `claude-code`            | Explicit bb provider for a new Super Agent chat. Empty legacy installs fall back to workers.                                                                                                   |
+| `orchestratorModel`               | empty                    | Optional model for a new Super Agent chat. Pick a fast model for routing.                                                                                                                      |
+| `orchestratorReasoningEffort`     | empty                    | Optional reasoning effort for a new Super Agent chat. Empty: the provider's default.                                                                                                           |
+| `orchestratorNoticeMode`          | `batched`                | Worker notices to chat: `batched`, `inbox-only`, or `immediate`.                                                                                                                               |
+| `orchestratorContextPolicy`       | `compact`                | Idle router hygiene when context passes threshold: `compact`, `clear`, `off`.                                                                                                                  |
+| `orchestratorContextResetPercent` | `50`                     | Context percent (20–85) at which idle router hygiene triggers.                                                                                                                                 |
+| `newProjectRoot`                  | `~/super-agent-projects` | Absolute folder for new projects.                                                                                                                                                              |
+| `newProjectHostId`                | empty                    | bb host for new projects. Empty: uses bb's primary host or probes hosts.                                                                                                                       |
+| `appWideSendKeys`                 | `true`                   | Enter adds a newline in every bb composer. Off: Enter sends, as in bb, here too.                                                                                                               |
+| `altEnterSends`                   | `false`                  | Enter adds a newline and Option/Alt+Enter sends in bb's own composers; the Super Agent chat keeps its keys. No effect while `appWideSendKeys` is on.                                           |
+| `modEnterSavesDraft`              | `false`                  | Cmd/Ctrl+Enter keeps the text as a draft while the agent is idle, and queues it while the agent works.                                                                                         |
+| `touchSelectionBar`               | `false`                  | On touch screens "Add to chat" on selected text is larger, acts on touch, and on iOS sits below the selection.                                                                                 |
+| `answerDirectly`                  | `false`                  | The chat answers questions to itself and about what is under way, and passes on what has to be done or checked. "Dispatcher, ..." gets its own answer, "pass on" always goes to a thread.      |
+| `reuseThreads`                    | `false`                  | Pass a request to the bb thread that already holds its topic, before starting a worker.                                                                                                        |
+| `briefRequests`                   | `false`                  | Put a dictated request in order for the agent, with a link to your own words.                                                                                                                  |
+| `briefGuide`                      | empty                    | File with your advice on prompting each model, read before a brief is written.                                                                                                                 |
+| `orchestratorProjectId`           | empty                    | Project new Super Agent chats start in. The provider's own files in its folder (Claude Code: `CLAUDE.md`, `.claude/settings.json`) then apply to these chats. Empty or gone: personal project. |
+| `threadReadyCommand`              | empty                    | Command run with the thread id before a request is passed to an existing thread.                                                                                                               |
+| `selfArchive`                     | `true`                   | Super Agent archives its finished chat. Off: it stays open until you archive it.                                                                                                               |
+| `linearTracking`                  | `false`                  | Linear-first dispatch, multi-issue keys, and thread binding. See Linear tracking.                                                                                                              |
 
 ```sh
 bb plugin config super-agent set maxConcurrentWorkers 5

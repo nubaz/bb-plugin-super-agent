@@ -41,6 +41,7 @@ interface SupervisorWorkerDeps {
   waiting: WaitingWorkers;
   workerPermissionCeiling: () => PermissionMode;
   workerProfile: () => WorkerProfile;
+  briefRequests: () => boolean;
   drainQueue: () => Promise<void>;
   onThreadDeleted: (threadId: string) => Promise<void>;
   onWorkerArchived: (threadId: string) => Promise<void>;
@@ -113,7 +114,12 @@ async function launchQueuedWorker(deps: SupervisorWorkerDeps, ticket: Ticket): P
   try {
     const profile = deps.workerProfile();
     const environment = await deps.control.prepareWorkspace(ticket);
-    const thread = await startWorker(deps.bb, ticket, { ceiling, profile, environment });
+    const thread = await startWorker(deps.bb, ticket, {
+      ceiling,
+      profile,
+      environment,
+      briefed: deps.briefRequests(),
+    });
     const attached = await deps.store.attachWorker(ticket, thread.id);
     deps.bb.log.info(
       withFields(attached === undefined ? "worker discarded" : "worker launched", {

@@ -165,6 +165,83 @@ function defineSettings(bb: BbPluginApi) {
         "bb host id to register new projects on. It must be the bb server's own machine. Empty means bb finds the server's machine itself.",
       default: "",
     },
+    appWideSendKeys: {
+      type: "boolean",
+      label: "Send keys in every composer",
+      description:
+        "Enter adds a newline and Cmd/Ctrl+Enter or Cmd/Ctrl+S sends in every bb composer. Off: bb's own send keys stay as they are, and in the Super Agent composer Enter sends and Cmd/Ctrl/Shift+Enter adds a newline.",
+      default: true,
+    },
+    altEnterSends: {
+      type: "boolean",
+      label: "Option/Alt+Enter sends in ordinary threads",
+      description:
+        "Enter adds a newline and Option/Alt+Enter sends in bb's own composers; Cmd/Ctrl+Enter keeps bb's action. The Super Agent chat keeps its keys, and so do touch screens. No effect while the send keys above are on.",
+      default: false,
+    },
+    modEnterSavesDraft: {
+      type: "boolean",
+      label: "Cmd/Ctrl+Enter never sends to an idle agent",
+      description:
+        "While the agent works, Cmd/Ctrl+Enter queues the message as bb does. While it is idle, and for a new thread, the text stays in the composer as a draft. The Super Agent chat keeps its keys. No effect while the send keys for every composer are on.",
+      default: false,
+    },
+    touchSelectionBar: {
+      type: "boolean",
+      label: "Easier selection bar on touch screens",
+      description:
+        'Selected text on a phone: "Add to chat" and its neighbours are larger, act as soon as they are touched, and on iOS sit below the selection, clear of the system menu.',
+      default: false,
+    },
+    answerDirectly: {
+      type: "boolean",
+      label: "Answer questions to the Super Agent itself",
+      description:
+        'On: the chat answers questions about itself and about what is under way, and passes on what has to be done or checked. "Dispatcher, ..." gets its own answer, "pass on" always goes to a thread. Off: every request that needs work is dispatched.',
+      default: false,
+    },
+    reuseThreads: {
+      type: "boolean",
+      label: "Look for an existing thread first",
+      description:
+        "Super Agent searches bb's active and archived threads for the topic of a request and passes it on there; it starts a worker only when none fits. The search needs a Super Agent permission mode that lets it run bb commands, such as auto. Off: every new request starts a worker.",
+      default: false,
+    },
+    selfArchive: {
+      type: "boolean",
+      label: "Archive finished chats",
+      description:
+        "Super Agent archives its own chat once nothing is left to do in it. Off: the chat stays open until you archive it.",
+      default: true,
+    },
+    briefRequests: {
+      type: "boolean",
+      label: "Turn requests into briefs",
+      description:
+        "Super Agent puts dictated or loose requests in order before passing them on, adds no requirements, and gives the agent a link to your own words. Off: your words are passed on unchanged.",
+      default: false,
+    },
+    briefGuide: {
+      type: "string",
+      label: "Prompting guide for briefs",
+      description:
+        "Absolute path of a file with your advice on prompting each model. Super Agent reads it before it writes a brief. Empty: no guide.",
+      default: "",
+    },
+    orchestratorProjectId: {
+      type: "string",
+      label: "Project of new Super Agent chats",
+      description:
+        "Id of the bb project that new Super Agent chats start in. The provider's own files in its folder (for Claude Code: CLAUDE.md and .claude/settings.json) then apply to these chats, for example to start with fewer tools. Empty, or a project that is gone: the personal project.",
+      default: "",
+    },
+    threadReadyCommand: {
+      type: "string",
+      label: "Command before a message to an existing thread",
+      description:
+        'Super Agent runs it with the thread id before it passes a request to a thread, for example to clear a chat whose prompt cache is gone. A line it prints that starts with "Add:" goes into the message. Empty: no command.',
+      default: "",
+    },
     linearTracking: {
       type: "boolean",
       label: "Track tickets in Linear",
@@ -242,6 +319,7 @@ function settingReaders(stored: () => StoredSettings) {
         reasoningLevel: stored().workerReasoningEffort,
       }),
     orchestratorPermissionMode: () => orchestratorModeOf(stored().orchestratorPermissionMode),
+    orchestratorProjectId: () => stored().orchestratorProjectId.trim(),
     /** Throws for a stored value that cannot be used; see `orchestratorProfileOf`. */
     orchestratorProfile: () =>
       orchestratorProfileOf(
@@ -260,9 +338,16 @@ function settingReaders(stored: () => StoredSettings) {
       newProjectSettings: () => ({
         root: stored().newProjectRoot,
         hostId: stored().newProjectHostId,
+        chatProjectId: stored().orchestratorProjectId.trim(),
       }),
       // Only a stored `true` turns the tracking on; a damaged value leaves it off.
       linearTracking: () => stored().linearTracking === true,
+      answerDirectly: () => stored().answerDirectly === true,
+      reuseThreads: () => stored().reuseThreads === true,
+      selfArchive: () => stored().selfArchive !== false,
+      briefRequests: () => stored().briefRequests === true,
+      briefGuide: () => stored().briefGuide.trim(),
+      threadReadyCommand: () => stored().threadReadyCommand.trim(),
     },
   };
 }
